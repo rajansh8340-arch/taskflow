@@ -17,10 +17,19 @@ import { env } from './env';
 
 const isTest = env.NODE_ENV === 'test';
 
+function canUsePrettyTransport(): boolean {
+  if (env.isProd || isTest) return false;
+  try {
+    require.resolve('pino-pretty');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export const logger = pino({
   level: isTest ? 'silent' : env.LOG_LEVEL,
-  transport:
-    env.isProd || isTest
-      ? undefined
-      : { target: 'pino-pretty', options: { colorize: true, translateTime: 'HH:MM:ss' } },
+  transport: canUsePrettyTransport()
+    ? { target: 'pino-pretty', options: { colorize: true, translateTime: 'HH:MM:ss' } }
+    : undefined,
 });

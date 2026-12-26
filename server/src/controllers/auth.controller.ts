@@ -15,7 +15,7 @@ import { env } from '../config/env';
 const cookieOpts = {
   httpOnly: true,
   secure: env.COOKIE_SECURE,
-  sameSite: 'lax' as const,
+  sameSite: env.COOKIE_SAME_SITE,
 };
 
 function setAuthCookies(res: Response, accessToken: string, refreshToken: string) {

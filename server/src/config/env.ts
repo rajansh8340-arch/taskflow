@@ -25,6 +25,24 @@ function required(key: string, fallback?: string): string {
   return value;
 }
 
+const rawClientUrl = required('CLIENT_URL', 'http://localhost:5173');
+const clientUrls = rawClientUrl
+  .split(',')
+  .map((u) => u.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+const isHttpsClient = clientUrls.some((u) => u.startsWith('https://'));
+const cookieSecure =
+  process.env.COOKIE_SECURE !== undefined
+    ? process.env.COOKIE_SECURE === 'true'
+    : process.env.NODE_ENV === 'production' && isHttpsClient;
+const rawSameSite = process.env.COOKIE_SAME_SITE?.toLowerCase();
+const cookieSameSite: 'lax' | 'strict' | 'none' =
+  rawSameSite === 'lax' || rawSameSite === 'strict' || rawSameSite === 'none'
+    ? rawSameSite
+    : cookieSecure
+      ? 'none'
+      : 'lax';
+
 export const env = {
   NODE_ENV: required('NODE_ENV', 'development'),
   PORT: Number(required('PORT', '5000')),
@@ -43,13 +61,12 @@ export const env = {
   JWT_ACCESS_EXPIRES_IN: required('JWT_ACCESS_EXPIRES_IN', '15m'),
   JWT_REFRESH_EXPIRES_IN: required('JWT_REFRESH_EXPIRES_IN', '7d'),
 
-  CLIENT_URL: required('CLIENT_URL', 'http://localhost:5173'),
+  CLIENT_URL: clientUrls[0] ?? 'http://localhost:5173',
+  CLIENT_URLS: clientUrls,
 
   LOG_LEVEL: required('LOG_LEVEL', 'info'),
 
   isProd: process.env.NODE_ENV === 'production',
-  COOKIE_SECURE:
-    process.env.COOKIE_SECURE !== undefined
-      ? process.env.COOKIE_SECURE === 'true'
-      : process.env.NODE_ENV === 'production' && (process.env.CLIENT_URL ?? '').startsWith('https://'),
+  COOKIE_SECURE: cookieSecure,
+  COOKIE_SAME_SITE: cookieSameSite,
 };

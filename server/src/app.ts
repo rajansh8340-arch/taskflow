@@ -24,9 +24,12 @@ import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
 
 export function buildApp() {
   const app = express();
+  app.set('trust proxy', 1);
+
+  const corsOrigin = env.CLIENT_URLS.length === 1 ? env.CLIENT_URLS[0] : env.CLIENT_URLS;
 
   app.use(helmet());
-  app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
+  app.use(cors({ origin: corsOrigin, credentials: true }));
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
   app.use(pinoHttp({ logger }));

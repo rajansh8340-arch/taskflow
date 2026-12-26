@@ -31,8 +31,9 @@ import { logger } from '../config/logger';
 let io: SocketIOServer | undefined;
 
 export function initSocket(httpServer: HttpServer): SocketIOServer {
+  const corsOrigin = env.CLIENT_URLS.length === 1 ? env.CLIENT_URLS[0] : env.CLIENT_URLS;
   io = new SocketIOServer(httpServer, {
-    cors: { origin: env.CLIENT_URL, credentials: true },
+    cors: { origin: corsOrigin, credentials: true },
   });
 
   io.on('connection', (socket) => {
