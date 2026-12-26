@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --qf-ink: 244 246 250;
+  --qf-surface: 255 255 255;
+  --qf-surface2: 238 242 247;
+  --qf-border: 214 221 232;
+  --qf-fg: 15 23 42;
+  --qf-accent: 13 148 136;
+  --qf-on-accent: 255 255 255;
+  --qf-accent2: 217 119 6;
+  --qf-danger: 220 38 38;
+  --qf-muted: 92 104 124;
+}
+
+html.dark {
+  --qf-ink: 18 21 28;
+  --qf-surface: 24 28 37;
+  --qf-surface2: 32 36 47;
+  --qf-border: 43 47 59;
+  --qf-fg: 248 250 252;
+  --qf-accent: 94 234 212;
+  --qf-on-accent: 18 21 28;
+  --qf-accent2: 245 158 11;
+  --qf-danger: 248 113 113;
+  --qf-muted: 138 143 163;
+}
+
+body {
+  background-color: rgb(var(--qf-ink));
+  color: rgb(var(--qf-fg));
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+/* Thin scrollbar to match the dense, technical dashboard aesthetic */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: rgb(var(--qf-surface)); }
+::-webkit-scrollbar-thumb { background: rgb(var(--qf-border)); border-radius: 4px; }
+
+@keyframes qfFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-qf-in {
+  animation: qfFadeIn 180ms ease-out both;
+}
